@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Codex Usage Monitor
+Exec=/home/test/dev/codex-usage-widget-qt/run.sh
+Icon=codex-usage-widget
+Type=Application
+Categories=Utility;
+StartupNotify=true
+Terminal=false
+Hidden=false
+StartupWMClass=io.github.aj.CodexUsageWidget

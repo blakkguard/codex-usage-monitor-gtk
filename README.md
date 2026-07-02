@@ -1,63 +1,58 @@
-# Codex Usage Widget
+# Codex Usage Monitor
 
-A compact local desktop widget for Codex CLI usage windows.
+Codex Usage Monitor is a small GTK4/libadwaita desktop app that reads your local Codex CLI state from `~/.codex` and shows the current usage windows, thread metadata, and reset timing.
 
-It reads Codex's local SQLite state under `~/.codex`:
+It only reads local SQLite and session files. It does not call OpenAI or consume tokens.
 
-- `logs_2.sqlite` for the most recent `codex.rate_limits` event
-- `state_5.sqlite` for the most recently active CLI thread and model
+## What it shows
 
-This does not call OpenAI or burn tokens. The displayed limits are only as fresh as the latest rate-limit event Codex has already logged locally.
+- current model
+- 5 hour usage window
+- weekly usage window
+- reset countdowns
+- last updated time
+- local thread details in an expandable panel
 
 ## Behavior
 
-- The small window stays above other windows, turn it off in settings.
-- Closing or minimizing the window sends it to the tray instead of quitting.
-- The tray icon tooltip shows the same time information.
-- Right click the tray icon for Show Window, Refresh, Settings, and Exit.
-- The arrow in the widget expands local context details.
-- Refresh rereads local SQLite files only.
-- Settings controls border, widget layout, theme, and autostart.
-- Settings also controls whether closing minimizes to tray.
-- Theme can be `System`, `Dark`, or `Light`.
-- The widget can be displayed horizontally or vertically stacked.
-- The tray icon always follows the system theme.
-- The main widget and taskbar icon use the colored icon automatically.
-- Autostart is implemented through a desktop entry under `~/.config/autostart`.
-
-## Requirements
-
-- Python 3
-- PySide6
-- Codex CLI with local state under `~/.codex`
-- A Qt/KDE Plasma desktop environment is recommended
-
+- Native GTK4/libadwaita desktop window
+- Dark, light, and system theme support
+- Autostart via a desktop file in `~/.config/autostart`
+- Optional keep-above behavior for the usage window
+- Horizontal or stacked usage layout
+- Refresh reads local state only
 
 ## Run
 
 ```bash
-git clone https://github.com/blakkguard/codex-usage-widget-qt.git
-cd codex-usage-widget-qt
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
 ./run.sh
 ```
 
+Or start it directly:
 
-## Compatibility
+```bash
+python3 -m codex_usage_widget.gtk_app
+```
 
-This app has only been tested in a Qt/KDE Plasma environment.
+## Dependencies
 
-Known tested environment:
 
-* KDE Plasma 6.7
-* Qt-based desktop session
-* Fedora 44 KDE
+Ubuntu:
 
-Ubuntu 26.04 GNOME was briefly tested in a virtual machine, but the widget did not look or behave correctly there.
+- `python3`
+- `python3-gi`
+- `gir1.2-gtk-4.0`
+- `gir1.2-adw-1`
 
-For now, treat this as a Qt/KDE-tested app, not a polished cross-desktop Linux tray widget.
+Fedora Workstation:
 
+- `python3`
+- `python3-gobject`
+- `gtk4`
+- `libadwaita`
+
+## Notes
+
+- The app expects Codex CLI to have already created its local state under `~/.codex`.
+- Autostart and keep-above behavior can be enabled inside the app.
+- The icon assets in `icons/` are preserved and referenced by the launcher metadata.

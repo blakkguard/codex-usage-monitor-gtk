@@ -1,2 +1,1 @@
-"""Compact Codex usage widget."""
-
+"""Codex Usage Monitor."""
