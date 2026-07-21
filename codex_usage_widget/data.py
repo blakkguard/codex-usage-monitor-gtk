@@ -11,6 +11,7 @@ CODEX_HOME = Path.home() / ".codex"
 LOG_DB = CODEX_HOME / "logs_2.sqlite"
 STATE_DB = CODEX_HOME / "state_5.sqlite"
 SESSIONS_DIR = CODEX_HOME / "sessions"
+WEEKLY_MINUTES = 7 * 24 * 60
 
 
 @dataclass(frozen=True)
@@ -32,8 +33,7 @@ class RateLimitSnapshot:
     plan_type: str | None
     allowed: bool | None
     limit_reached: bool | None
-    primary: LimitWindow
-    secondary: LimitWindow
+    weekly: LimitWindow
     log_id: int | None
 
 
@@ -89,13 +89,13 @@ def _extract_rate_limits(data: object) -> RateLimitSnapshot | None:
     if not isinstance(rate_limits, dict):
         return None
 
+    windows = [_limit_window("raw", rate_limits.get("primary")), _limit_window("raw", rate_limits.get("secondary"))]
     return RateLimitSnapshot(
         updated_at=_from_epoch(data.get("ts") or data.get("timestamp") or source.get("ts") or source.get("timestamp")),
         plan_type=source.get("plan_type") or rate_limits.get("plan_type") or data.get("plan_type"),
         allowed=rate_limits.get("allowed"),
         limit_reached=rate_limits.get("limit_reached"),
-        primary=_limit_window("5h", rate_limits.get("primary")),
-        secondary=_limit_window("weekly", rate_limits.get("secondary")),
+        weekly=_select_weekly_window(windows),
         log_id=None,
     )
 
@@ -150,14 +150,26 @@ def _limit_window(name: str, data: object) -> LimitWindow:
     )
 
 
+def _select_weekly_window(windows: list[LimitWindow]) -> LimitWindow:
+    for window in windows:
+        if window.window_minutes == WEEKLY_MINUTES:
+            return LimitWindow(
+                "weekly",
+                window.used_percent,
+                window.window_minutes,
+                window.reset_at,
+                window.reset_after_seconds,
+            )
+    return _limit_window("weekly", None)
+
+
 def _load_rate_limits_from_sessions(sessions_dir: Path = SESSIONS_DIR) -> RateLimitSnapshot:
     empty = RateLimitSnapshot(
         updated_at=None,
         plan_type=None,
         allowed=None,
         limit_reached=None,
-        primary=_limit_window("5h", None),
-        secondary=_limit_window("weekly", None),
+        weekly=_limit_window("weekly", None),
         log_id=None,
     )
     if not sessions_dir.exists():
@@ -205,8 +217,7 @@ def load_rate_limits(log_db: Path = LOG_DB) -> RateLimitSnapshot:
         plan_type=None,
         allowed=None,
         limit_reached=None,
-        primary=_limit_window("5h", None),
-        secondary=_limit_window("weekly", None),
+        weekly=_limit_window("weekly", None),
         log_id=None,
     )
     if not log_db.exists():
@@ -239,8 +250,7 @@ def load_rate_limits(log_db: Path = LOG_DB) -> RateLimitSnapshot:
             plan_type=snapshot.plan_type,
             allowed=snapshot.allowed,
             limit_reached=snapshot.limit_reached,
-            primary=snapshot.primary,
-            secondary=snapshot.secondary,
+            weekly=snapshot.weekly,
             log_id=int(log_id),
         )
         if candidate.updated_at is None:
@@ -297,8 +307,7 @@ def load_usage() -> UsageSnapshot:
             plan_type=None,
             allowed=None,
             limit_reached=None,
-            primary=_limit_window("5h", None),
-            secondary=_limit_window("weekly", None),
+            weekly=_limit_window("weekly", None),
             log_id=None,
         )
         errors.append(f"rate limits: {exc}")

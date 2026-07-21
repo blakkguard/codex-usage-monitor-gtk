@@ -1,13 +1,12 @@
 # Codex Usage Monitor
 
-Codex Usage Monitor is a small GTK4/libadwaita desktop app that reads your local Codex CLI state from `~/.codex` and shows the current usage windows, thread metadata, and reset timing.
+Codex Usage Monitor is a small GTK4/libadwaita desktop app that reads your local Codex CLI state from `~/.codex` and shows weekly usage, thread metadata, and reset timing.
 
 It only reads local SQLite and session files. It does not call OpenAI or consume tokens.
 
 ## What it shows
 
 - current model
-- 5 hour usage window
 - weekly usage window
 - reset countdowns
 - last updated time

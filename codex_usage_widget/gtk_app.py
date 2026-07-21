@@ -623,9 +623,7 @@ class UsageWindow(Adw.ApplicationWindow):
         self.usage_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.summary_container.append(self.usage_box)
 
-        self.five_box = self._build_window_section("5h")
         self.week_box = self._build_window_section("Week")
-        self.usage_box.append(self.five_box)
         self.usage_box.append(self.week_box)
 
         self.detail_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -670,13 +668,6 @@ class UsageWindow(Adw.ApplicationWindow):
         self.compact_model_label = Gtk.Label(xalign=0)
         self._configure_compact_label(self.compact_model_label)
 
-        self.compact_5h_title_label = Gtk.Label(label="5h", xalign=0)
-        self._configure_compact_label(self.compact_5h_title_label)
-        self.compact_5h_usage_label = Gtk.Label(xalign=0)
-        self._configure_compact_label(self.compact_5h_usage_label, bold=True)
-        self.compact_5h_reset_label = Gtk.Label(xalign=0)
-        self._configure_compact_label(self.compact_5h_reset_label)
-
         self.compact_week_title_label = Gtk.Label(label="Week", xalign=0)
         self._configure_compact_label(self.compact_week_title_label)
         self.compact_week_usage_label = Gtk.Label(xalign=0)
@@ -686,12 +677,9 @@ class UsageWindow(Adw.ApplicationWindow):
 
         self.horizontal_grid.attach(self.compact_toggle_button, 0, 0, 1, 1)
         self.horizontal_grid.attach(self.compact_model_label, 1, 0, 1, 1)
-        self.horizontal_grid.attach(self.compact_5h_title_label, 2, 0, 1, 1)
-        self.horizontal_grid.attach(self.compact_5h_usage_label, 3, 0, 1, 1)
-        self.horizontal_grid.attach(self.compact_5h_reset_label, 3, 1, 1, 1)
-        self.horizontal_grid.attach(self.compact_week_title_label, 4, 0, 1, 1)
-        self.horizontal_grid.attach(self.compact_week_usage_label, 5, 0, 1, 1)
-        self.horizontal_grid.attach(self.compact_week_reset_label, 5, 1, 1, 1)
+        self.horizontal_grid.attach(self.compact_week_title_label, 2, 0, 1, 1)
+        self.horizontal_grid.attach(self.compact_week_usage_label, 3, 0, 1, 1)
+        self.horizontal_grid.attach(self.compact_week_reset_label, 3, 1, 1, 1)
 
         self.summary_container.append(self.horizontal_grid)
 
@@ -728,14 +716,9 @@ class UsageWindow(Adw.ApplicationWindow):
         reset_label.add_css_class("dim-label")
         section.append(reset_label)
 
-        if title == "5h":
-            self.five_title_label = title_label
-            self.five_usage_label = usage_label
-            self.five_reset_label = reset_label
-        else:
-            self.week_title_label = title_label
-            self.week_usage_label = usage_label
-            self.week_reset_label = reset_label
+        self.week_title_label = title_label
+        self.week_usage_label = usage_label
+        self.week_reset_label = reset_label
 
         return section
 
@@ -761,7 +744,7 @@ class UsageWindow(Adw.ApplicationWindow):
             self.detail_box.set_visible(self.details_visible)
             self.menu_button.set_valign(Gtk.Align.START)
             self.menu_button.set_margin_top(0)
-            self.set_default_size(180, 230)
+            self.set_default_size(180, 200)
             self.set_size_request(180, -1)
             self.model_label.set_ellipsize(Pango.EllipsizeMode.NONE)
             self.header.set_hexpand(False)
@@ -778,7 +761,7 @@ class UsageWindow(Adw.ApplicationWindow):
             self.detail_box.set_visible(self.details_visible)
             self.menu_button.set_valign(Gtk.Align.CENTER)
             self.menu_button.set_margin_top(0)
-            self.set_default_size(620, 90)
+            self.set_default_size(430, 90)
             self.set_size_request(-1, -1)
             self.root.set_spacing(6)
 
@@ -933,24 +916,17 @@ class UsageWindow(Adw.ApplicationWindow):
 
         if stacked:
             self.compact_toggle_image.set_from_icon_name("pan-down-symbolic" if self.details_visible else "pan-end-symbolic")
-            self._update_limit(limits.primary, self.five_usage_label, self.five_reset_label, now)
-            self._update_limit(limits.secondary, self.week_usage_label, self.week_reset_label, now)
+            self._update_limit(limits.weekly, self.week_usage_label, self.week_reset_label, now)
         else:
             self.compact_model_label.set_text(model)
             self.compact_model_label.set_visible(bool(self.settings.get("show_model", True)))
-            self.compact_5h_title_label.set_visible(True)
-            self.compact_5h_usage_label.set_visible(bool(self.settings.get("show_used", True) or self.settings.get("show_free", True)))
-            self.compact_5h_reset_label.set_visible(bool(self.settings.get("show_countdown", True)))
             self.compact_week_title_label.set_visible(True)
             self.compact_week_usage_label.set_visible(bool(self.settings.get("show_used", True) or self.settings.get("show_free", True)))
             self.compact_week_reset_label.set_visible(bool(self.settings.get("show_countdown", True)))
-            self.compact_5h_usage_label.set_text(self._compact_usage_text(limits.primary))
-            self.compact_week_usage_label.set_text(self._compact_usage_text(limits.secondary))
-            self.compact_5h_reset_label.set_text(self._compact_reset_text(limits.primary, now))
-            self.compact_week_reset_label.set_text(self._compact_reset_text(limits.secondary, now))
+            self.compact_week_usage_label.set_text(self._compact_usage_text(limits.weekly))
+            self.compact_week_reset_label.set_text(self._compact_reset_text(limits.weekly, now))
 
-        self._update_limit(limits.primary, self.five_usage_label, self.five_reset_label, now)
-        self._update_limit(limits.secondary, self.week_usage_label, self.week_reset_label, now)
+        self._update_limit(limits.weekly, self.week_usage_label, self.week_reset_label, now)
         self._update_detail_text()
         self.toggle_image.set_from_icon_name("pan-down-symbolic" if self.details_visible else "pan-end-symbolic")
         self.compact_toggle_image.set_from_icon_name("pan-down-symbolic" if self.details_visible else "pan-end-symbolic")
@@ -996,13 +972,12 @@ class UsageWindow(Adw.ApplicationWindow):
     def _update_detail_text(self) -> None:
         limits = self.snapshot.rate_limits
         thread = self.snapshot.thread
-        reset_at_5h = limits.primary.reset_at.strftime("%b %-d %-I:%M %p") if limits.primary.reset_at else "none"
-        reset_at_week = limits.secondary.reset_at.strftime("%b %-d %-I:%M %p") if limits.secondary.reset_at else "none"
+        reset_at_week = limits.weekly.reset_at.strftime("%b %-d %-I:%M %p") if limits.weekly.reset_at else "none"
         thread_updated = thread.updated_at.strftime("%b %-d %-I:%M %p") if thread.updated_at else "none"
         tokens = f"{thread.tokens_used:,}" if thread.tokens_used is not None else "unknown"
         detail_lines = [
             f"Plan: {limits.plan_type or 'unknown'} | Allowed: {limits.allowed if limits.allowed is not None else 'n/a'}",
-            f"5h reset: {reset_at_5h} | Weekly reset: {reset_at_week}",
+            f"Weekly reset: {reset_at_week}",
             f"Thread updated: {thread_updated} | Tokens: {tokens}",
             f"CWD: {thread.cwd or 'unknown'}",
             f"Read: {self.snapshot.read_at.strftime('%-I:%M:%S %p')}",
